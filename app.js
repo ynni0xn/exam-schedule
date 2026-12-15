@@ -151,16 +151,17 @@ const SAMPLE_DATA = [
 ];
 
 const STORAGE_KEY = "exam_planner_sky_v1";
+let isPrinting = false;
 
 let state = {
   items: [],
   settings: {
     startDate: "2027-01-04",
     endDate: "2027-03-27",
-    cellWidth: 16,
+    cellWidth: 18,
     highlightKyote: true,
     title: "2027年度 大学受験スケジュール表",
-    subtitle: "氏名：＿＿＿＿＿＿＿＿　（印刷時はA4横またはA3横・倍率「用紙に合わせる」推奨）"
+    subtitle: "氏名：＿＿＿＿＿＿＿＿"
   }
 };
 
@@ -191,6 +192,16 @@ function getDateRange(startStr, endStr) {
     guard++;
   }
   return days;
+}
+
+function isItemExamDay(item, dStr) {
+  const isMain = item.examStart && (
+    item.examEnd && item.examEnd >= item.examStart
+      ? (dStr >= item.examStart && dStr <= item.examEnd)
+      : dStr === item.examStart
+  );
+  const isExtra = item.examExtra && dStr === item.examExtra;
+  return Boolean(isMain || isExtra);
 }
 
 function loadState() {
@@ -271,31 +282,80 @@ function updateCellWidth(val, shouldSave = true) {
   root.style.setProperty("--day-font", w <= 13 ? "8.5px" : w <= 16 ? "9.5px" : "10.5px");
 
   if (shouldSave) saveState();
-  updatePrintGuide();
+  updatePrintVars(days.length);
 }
 
-function updatePrintGuide() {
-  const days = getDateRange(state.settings.startDate, state.settings.endDate);
-  const leftW = 112 + 88 + 42; // 242px
-  const totalPx = leftW + days.length * state.settings.cellWidth;
+// 印刷時の横・縦サイズを自動計算してCSS変数にセット
+function updatePrintVars(dayCount) {
+  const root = document.documentElement;
+  const rowCount = Math.max(1, state.items.length);
+
+  // A4横の印刷可能領域目安: 幅約1050px (左204px → カレンダー約846px), ボディ高さ約580px
+  const estCellW = dayCount > 0 ? 846 / dayCount : 18;
+  const printDayFont = estCellW < 10.5 ? "6.6px" : estCellW < 13 ? "7.4px" : estCellW < 17 ? "8.5px" : "9.5px";
+  const printIconSize = Math.max(7.5, Math.min(14, estCellW - 2)).toFixed(1) + "px";
+  const printRowH = Math.max(22, Math.min(46, Math.floor(580 / rowCount))) + "px";
+
+  root.style.setProperty("--print-day-font", printDayFont);
+  root.style.setProperty("--print-icon-size", printIconSize);
+  root.style.setProperty("--print-row-h", printRowH);
+
   const guide = document.getElementById("printGuide");
-  let hint = "";
-  if (totalPx <= 1060) hint = "A4横でそのまま収まります";
-  else if (totalPx <= 1480) hint = "A4横は縮小印刷 / A3横はそのまま";
-  else hint = "用紙に合わせる推奨";
-  guide.textContent = `${days.length}日間・約${totalPx}px（${hint}）`;
+  guide.textContent = `${dayCount}日間・${state.items.length}件（印刷時はA4横に自動フィット）`;
 }
 
+// ===== 印刷制御 =====
+function enterPrintMode() {
+  if (isPrinting) return;
+  isPrinting = true;
+  renderTable();
+}
+
+function exitPrintMode() {
+  if (!isPrinting) return;
+  isPrinting = false;
+  renderTable();
+}
+
+function printSchedule() {
+  enterPrintMode();
+  setTimeout(() => {
+    window.print();
+  }, 40);
+}
+
+window.addEventListener("beforeprint", enterPrintMode);
+window.addEventListener("afterprint", exitPrintMode);
+if (window.matchMedia) {
+  const mql = window.matchMedia("print");
+  if (mql.addEventListener) {
+    mql.addEventListener("change", (e) => {
+      if (e.matches) enterPrintMode();
+      else exitPrintMode();
+    });
+  }
+}
+
+// ===== テーブル描画 =====
 function renderTable() {
   const table = document.getElementById("scheduleTable");
   const days = getDateRange(state.settings.startDate, state.settings.endDate);
   document.documentElement.style.setProperty("--cal-w", (days.length * state.settings.cellWidth) + "px");
-  updatePrintGuide();
+  updatePrintVars(days.length);
 
   if (days.length === 0) {
     table.innerHTML = "<tr><td style='padding:20px'>開始日は終了日以前に設定してください。</td></tr>";
     return;
   }
+
+  // いずれかの大学で試験日になっている日付の集合
+  const examDateSet = new Set();
+  days.forEach(d => {
+    const dStr = formatDate(d);
+    if (state.items.some(item => isItemExamDay(item, dStr))) {
+      examDateSet.add(dStr);
+    }
+  });
 
   const months = [];
   days.forEach((d, idx) => {
@@ -312,6 +372,7 @@ function renderTable() {
     const dow = d.getDay();
     const isHoliday = Boolean(HOLIDAYS[str]);
     const isKyote = state.settings.highlightKyote && Boolean(KYOTE_DAYS[str]);
+    const hasExam = examDateSet.has(str);
     const isMonthStart = d.getDate() === 1 && idx > 0;
     const isKyoteStart = isKyote && str === "2027-01-16";
     const isKyoteEnd = isKyote && str === "2027-01-17";
@@ -332,18 +393,21 @@ function renderTable() {
       dowLabel: DOW_LABELS[dow],
       holidayName: HOLIDAYS[str] || "",
       isKyote,
+      hasExam,
       cls
     };
   });
 
-  // 列幅固定を全ブラウザで確実にするcolgroup
+  // colgroup（印刷時は操作列をHTMLごと除外するため列ズレなし）
   let html = "<colgroup>";
-  html += `<col style="width: var(--left-col1)">`;
-  html += `<col style="width: var(--left-col2)">`;
-  html += `<col style="width: var(--left-col3)">`;
-  html += `<col class="no-print" style="width: var(--actions-w)">`;
+  html += `<col class="col-w-school" style="width: var(--left-col1)">`;
+  html += `<col class="col-w-subject" style="width: var(--left-col2)">`;
+  html += `<col class="col-w-kyote" style="width: var(--left-col3)">`;
+  if (!isPrinting) {
+    html += `<col class="col-w-actions no-print" style="width: var(--actions-w)">`;
+  }
   dayMeta.forEach(() => {
-    html += `<col style="width: var(--cell-w)">`;
+    html += `<col class="col-w-cal" style="width: var(--cell-w)">`;
   });
   html += "</colgroup>";
 
@@ -352,7 +416,9 @@ function renderTable() {
   html += `<th rowspan="3" class="col-school sticky-1 th-left-head">大学・学部・方式</th>`;
   html += `<th rowspan="3" class="col-subject sticky-2 th-left-head">科目・配点</th>`;
   html += `<th rowspan="3" class="col-kyote sticky-3 th-left-head">共テ</th>`;
-  html += `<th rowspan="3" class="col-actions no-print th-left-head">操作</th>`;
+  if (!isPrinting) {
+    html += `<th rowspan="3" class="col-actions no-print th-left-head">操作</th>`;
+  }
   months.forEach(m => {
     html += `<th colspan="${m.count}" class="th-month">${escapeHtml(m.label)}</th>`;
   });
@@ -360,22 +426,25 @@ function renderTable() {
 
   html += "<tr>";
   dayMeta.forEach(dm => {
-    const title = [dm.str, dm.holidayName, dm.isKyote ? "大学入学共通テスト" : ""].filter(Boolean).join(" / ");
+    const title = [dm.str, dm.holidayName, dm.isKyote ? "大学入学共通テスト" : "", dm.hasExam ? "試験日" : ""].filter(Boolean).join(" / ");
     const kyoteTag = dm.isKyote ? `<span class="kyote-banner">共テ</span>` : "";
-    html += `<th class="th-day ${dm.cls}" title="${escapeHtml(title)}">${kyoteTag}${dm.dayNum}</th>`;
+    const examCls = dm.hasExam ? " has-exam" : "";
+    html += `<th class="th-day ${dm.cls}${examCls}" title="${escapeHtml(title)}">${kyoteTag}${dm.dayNum}</th>`;
   });
   html += "</tr>";
 
   html += "<tr>";
   dayMeta.forEach(dm => {
-    html += `<th class="th-dow ${dm.cls}">${dm.dowLabel}</th>`;
+    const examCls = dm.hasExam ? " has-exam" : "";
+    html += `<th class="th-dow ${dm.cls}${examCls}">${dm.dowLabel}</th>`;
   });
   html += "</tr>";
   html += "</thead>";
 
   html += "<tbody>";
+  const colSpanAll = (isPrinting ? 3 : 4) + dayMeta.length;
   if (state.items.length === 0) {
-    html += `<tr><td colspan="${4 + dayMeta.length}" style="padding:28px;color:#64748b;text-align:left;padding-left:16px;">受験校がまだ登録されていません。「受験校を追加」から入力してください。</td></tr>`;
+    html += `<tr><td colspan="${colSpanAll}" style="padding:28px;color:#64748b;text-align:left;padding-left:16px;">受験校がまだ登録されていません。「受験校を追加」から入力してください。</td></tr>`;
   } else {
     state.items.forEach((item, rowIdx) => {
       let rowCls = "";
@@ -406,15 +475,17 @@ function renderTable() {
         ${item.kyoteNote ? `<div class="kyote-note">${escapeHtml(item.kyoteNote)}</div>` : ""}
       </td>`;
 
-      html += `<td class="col-actions no-print">
-        <div class="action-grid">
-          <button onclick="openModal('${item.id}')" title="編集">${UI_ICONS.edit}</button>
-          <button onclick="duplicateItem('${item.id}')" title="複製">${UI_ICONS.copy}</button>
-          <button onclick="moveItem(${rowIdx}, -1)" title="上へ" ${rowIdx === 0 ? "disabled" : ""}>${UI_ICONS.up}</button>
-          <button onclick="moveItem(${rowIdx}, 1)" title="下へ" ${rowIdx === state.items.length - 1 ? "disabled" : ""}>${UI_ICONS.down}</button>
-        </div>
-        <button class="btn-danger-muted btn-row-del" onclick="deleteItem('${item.id}')" title="削除">${UI_ICONS.trash} 削除</button>
-      </td>`;
+      if (!isPrinting) {
+        html += `<td class="col-actions no-print">
+          <div class="action-grid">
+            <button onclick="openModal('${item.id}')" title="編集">${UI_ICONS.edit}</button>
+            <button onclick="duplicateItem('${item.id}')" title="複製">${UI_ICONS.copy}</button>
+            <button onclick="moveItem(${rowIdx}, -1)" title="上へ" ${rowIdx === 0 ? "disabled" : ""}>${UI_ICONS.up}</button>
+            <button onclick="moveItem(${rowIdx}, 1)" title="下へ" ${rowIdx === state.items.length - 1 ? "disabled" : ""}>${UI_ICONS.down}</button>
+          </div>
+          <button class="btn-danger-muted btn-row-del" onclick="deleteItem('${item.id}')" title="削除">${UI_ICONS.trash} 削除</button>
+        </td>`;
+      }
 
       dayMeta.forEach(dm => {
         const dStr = dm.str;
@@ -440,15 +511,11 @@ function renderTable() {
           tooltips.push("出願締切");
         }
 
-        const isMainExam = item.examStart && (
-          item.examEnd && item.examEnd >= item.examStart
-            ? (dStr >= item.examStart && dStr <= item.examEnd)
-            : dStr === item.examStart
-        );
-        const isExtraExam = item.examExtra && dStr === item.examExtra;
-        if (isMainExam || isExtraExam) {
+        const isExam = isItemExamDay(item, dStr);
+        if (isExam) {
           eventsHtml.push(`<span class="ev-icon">${CAL_ICONS.exam}</span>`);
-          tooltips.push(isExtraExam && !isMainExam ? "試験日(追加/2次)" : "試験日");
+          const isExtraOnly = item.examExtra === dStr && (!item.examStart || dStr !== item.examStart);
+          tooltips.push(isExtraOnly ? "試験日(追加/2次)" : "試験日");
         }
 
         if (item.resultDate && dStr === item.resultDate) {
@@ -466,8 +533,9 @@ function renderTable() {
           tooltips.push("手続締切(最終)");
         }
 
+        const examCellCls = isExam ? " is-exam-cell" : "";
         const titleText = tooltips.length > 0 ? `${dStr} ${item.univ}: ${tooltips.join("・")}` : dStr;
-        html += `<td class="day-cell ${dm.cls}" title="${escapeHtml(titleText)}">
+        html += `<td class="day-cell ${dm.cls}${examCellCls}" title="${escapeHtml(titleText)}">
           ${bandHtml}
           <div class="cell-events">${eventsHtml.join("")}</div>
         </td>`;
