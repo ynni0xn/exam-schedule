@@ -11,13 +11,15 @@
   --ui-muted: #64748b;
   --ui-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
 
-  /* 無機質印刷グリッド */
+  /* 無機質印刷グリッド（コンパクト版） */
   --cell-w: 18px;
+  --cal-w: 1440px;
   --icon-size: 13px;
   --day-font: 9.5px;
-  --left-col1: 152px;
-  --left-col2: 118px;
-  --left-col3: 62px;
+  --left-col1: 112px;
+  --left-col2: 88px;
+  --left-col3: 42px;
+  --actions-w: 64px;
   --grid-line: #cbd5e1;
   --grid-strong: #475569;
 }
@@ -334,12 +336,12 @@ button.btn-chip:hover {
 }
 
 .sheet-title {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   color: #0f172a;
   padding: 2px 4px;
   border-bottom: 1.5px solid #0f172a;
-  min-width: 240px;
+  min-width: 220px;
   outline: none;
   letter-spacing: 0.02em;
 }
@@ -348,7 +350,7 @@ button.btn-chip:hover {
 }
 
 .sheet-subtitle {
-  font-size: 10.5px;
+  font-size: 10px;
   color: #475569;
   padding: 1px 4px;
   outline: none;
@@ -357,13 +359,13 @@ button.btn-chip:hover {
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 13px;
+  gap: 6px 11px;
   align-items: center;
-  font-size: 10.5px;
+  font-size: 10px;
   color: #1e293b;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: 2px;
 }
 
@@ -376,7 +378,7 @@ button.btn-chip:hover {
 
 .legend-bar {
   display: inline-block;
-  width: 16px;
+  width: 14px;
   height: 7px;
   background: rgba(56, 189, 248, 0.22);
   border-top: 1.5px solid #0284c7;
@@ -385,24 +387,29 @@ button.btn-chip:hover {
 
 .legend-kyote-box {
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   background: #e0f2fe;
   border: 1.5px solid #0284c7;
 }
 
 /* ===== 無機質グリッドテーブル ===== */
 .table-wrapper {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
   border: 1.5px solid var(--grid-strong);
   background: #ffffff;
 }
 
 table.schedule-table {
   border-collapse: collapse;
-  width: max-content;
   table-layout: fixed;
+  width: calc(var(--left-col1) + var(--left-col2) + var(--left-col3) + var(--actions-w) + var(--cal-w));
+  min-width: calc(var(--left-col1) + var(--left-col2) + var(--left-col3) + var(--actions-w) + var(--cal-w));
   color: #0f172a;
 }
 
@@ -416,31 +423,24 @@ table.schedule-table {
 
 .col-school {
   width: var(--left-col1);
-  min-width: var(--left-col1);
-  max-width: var(--left-col1);
   text-align: left !important;
-  padding: 4px 6px !important;
+  padding: 3px 5px !important;
   background: #ffffff;
 }
 .col-subject {
   width: var(--left-col2);
-  min-width: var(--left-col2);
-  max-width: var(--left-col2);
   text-align: left !important;
-  padding: 4px 6px !important;
+  padding: 3px 5px !important;
   background: #ffffff;
 }
 .col-kyote {
   width: var(--left-col3);
-  min-width: var(--left-col3);
-  max-width: var(--left-col3);
-  padding: 3px 2px !important;
+  padding: 2px 2px !important;
   background: #ffffff;
 }
 .col-actions {
-  width: 82px;
-  min-width: 82px;
-  padding: 3px !important;
+  width: var(--actions-w);
+  padding: 2px !important;
   background: #f8fafc;
 }
 
@@ -456,14 +456,14 @@ thead th {
 }
 
 .th-left-head {
-  font-size: 10.5px;
+  font-size: 9.5px;
   text-align: center !important;
   border-bottom: 1.5px solid var(--grid-strong) !important;
 }
 
 .th-month {
-  font-size: 11px;
-  height: 20px;
+  font-size: 10.5px;
+  height: 19px;
   background: #e2e8f0 !important;
   border-left: 1.5px solid var(--grid-strong) !important;
   border-right: 1.5px solid var(--grid-strong) !important;
@@ -471,11 +471,9 @@ thead th {
 
 .th-day, .th-dow {
   width: var(--cell-w);
-  min-width: var(--cell-w);
-  max-width: var(--cell-w);
   font-size: var(--day-font);
-  line-height: 1.1;
-  height: 18px;
+  line-height: 1.05;
+  height: 17px;
   overflow: hidden;
 }
 
@@ -488,7 +486,7 @@ thead th {
   border-left: 1.5px solid var(--grid-strong) !important;
 }
 
-/* 土日祝（淡グレー・水色）・共テ列（水色ハイライト） */
+/* 土日祝・共テ列（水色ハイライト） */
 .is-sat { background-color: #f0f9ff !important; color: #0284c7; }
 .is-sun, .is-holiday { background-color: #f1f5f9 !important; color: #334155; font-weight: 700; }
 
@@ -513,16 +511,16 @@ thead th {
 
 .kyote-banner {
   display: block;
-  font-size: 7.5px;
+  font-size: 7px;
   line-height: 1;
   letter-spacing: -0.05em;
   font-weight: 800;
   color: #0c4a6e;
 }
 
-/* 行スタイル */
+/* 行スタイル（コンパクト） */
 tbody tr {
-  height: 36px;
+  height: 32px;
 }
 tbody tr:nth-child(even) td.col-school,
 tbody tr:nth-child(even) td.col-subject,
@@ -543,27 +541,28 @@ tbody tr.row-done td.col-kyote {
 
 .school-name {
   font-weight: 700;
-  font-size: 11px;
-  line-height: 1.25;
+  font-size: 10px;
+  line-height: 1.2;
   color: #0f172a;
   word-break: break-all;
 }
 .faculty-name {
-  font-size: 10px;
-  line-height: 1.25;
+  font-size: 9px;
+  line-height: 1.18;
   color: #334155;
   margin-top: 1px;
   word-break: break-all;
 }
 .row-memo {
-  font-size: 9px;
+  font-size: 8px;
   color: #64748b;
   margin-top: 1px;
+  line-height: 1.1;
 }
 
 .subject-text {
-  font-size: 9.5px;
-  line-height: 1.28;
+  font-size: 8.5px;
+  line-height: 1.2;
   white-space: pre-line;
   word-break: break-all;
   color: #1e293b;
@@ -571,9 +570,9 @@ tbody tr.row-done td.col-kyote {
 
 .kyote-badge {
   display: inline-block;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 700;
-  padding: 1.5px 5px;
+  padding: 1px 4px;
   border-radius: 2px;
   line-height: 1.2;
 }
@@ -581,14 +580,12 @@ tbody tr.row-done td.col-kyote {
 .kyote-req  { background: #1e293b; color: #ffffff; border: 1px solid #1e293b; }
 .kyote-mix  { background: #e2e8f0; color: #0f172a; border: 1px solid #64748b; }
 .kyote-use  { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
-.kyote-note { font-size: 8.5px; color: #475569; margin-top: 2px; line-height: 1.1; }
+.kyote-note { font-size: 7.5px; color: #475569; margin-top: 1px; line-height: 1.05; }
 
 .day-cell {
   width: var(--cell-w);
-  min-width: var(--cell-w);
-  max-width: var(--cell-w);
   position: relative;
-  height: 36px;
+  height: 32px;
   vertical-align: middle;
 }
 
@@ -599,7 +596,7 @@ tbody tr.row-done td.col-kyote {
   right: -1px;
   top: 50%;
   transform: translateY(-50%);
-  height: 12px;
+  height: 11px;
   background: rgba(56, 189, 248, 0.2);
   border-top: 1.5px solid #0284c7;
   border-bottom: 1.5px solid #0284c7;
@@ -643,24 +640,24 @@ tbody tr.row-done td.col-kyote {
 .action-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3px;
+  gap: 2px;
 }
 .action-grid button {
-  padding: 4px;
-  border-radius: 6px;
-  font-size: 10px;
+  padding: 3px;
+  border-radius: 5px;
+  font-size: 9px;
   border-color: #cbd5e1;
 }
 .action-grid button svg {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
 .btn-row-del {
   width: 100%;
-  margin-top: 3px;
-  padding: 3px 0;
-  font-size: 10px;
-  border-radius: 6px;
+  margin-top: 2px;
+  padding: 2px 0;
+  font-size: 9px;
+  border-radius: 5px;
 }
 
 /* ===== Aesthetic モーダル ===== */
@@ -791,7 +788,7 @@ tbody tr.row-done td.col-kyote {
   gap: 8px;
 }
 
-/* ===== モバイル最適化（iPhone等） ===== */
+/* ===== モバイル最適化（iPhone等：1列目のみ固定でスムーズに横スクロール） ===== */
 @media (max-width: 768px) {
   body {
     padding: calc(10px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom)) 10px;
@@ -803,6 +800,15 @@ tbody tr.row-done td.col-kyote {
   .sheet-frame {
     padding: 10px;
     border-radius: 12px;
+  }
+  .sticky-1 {
+    border-right: 1.5px solid var(--grid-strong) !important;
+  }
+  .sticky-2, .sticky-3 {
+    position: static;
+  }
+  .sticky-3 {
+    border-right: 1.5px solid var(--grid-strong) !important;
   }
   .form-grid {
     grid-template-columns: 1fr;
@@ -860,13 +866,16 @@ tbody tr.row-done td.col-kyote {
     border: 1.5px solid #334155;
   }
 
+  table.schedule-table {
+    width: calc(var(--left-col1) + var(--left-col2) + var(--left-col3) + var(--cal-w)) !important;
+    min-width: calc(var(--left-col1) + var(--left-col2) + var(--left-col3) + var(--cal-w)) !important;
+    page-break-inside: auto;
+  }
+
   .sticky-1, .sticky-2, .sticky-3 {
     position: static !important;
   }
 
-  table.schedule-table {
-    page-break-inside: auto;
-  }
   tr {
     page-break-inside: avoid;
     page-break-after: auto;
