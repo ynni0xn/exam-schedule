@@ -4,14 +4,13 @@
   --ui-surface: rgba(255, 255, 255, 0.86);
   --ui-border: rgba(148, 163, 184, 0.28);
   --ui-sky: #0ea5e9;
-  --ui-sky-light: #38bdf8;
   --ui-sky-soft: #f0f9ff;
   --ui-sky-border: #bae6fd;
   --ui-text: #1e293b;
   --ui-muted: #64748b;
   --ui-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
 
-  /* 無機質印刷グリッド（コンパクト版） */
+  /* 無機質グリッド変数 */
   --cell-w: 18px;
   --cal-w: 1440px;
   --icon-size: 13px;
@@ -22,6 +21,11 @@
   --actions-w: 64px;
   --grid-line: #cbd5e1;
   --grid-strong: #475569;
+
+  /* 印刷時自動調整用変数（JSから日数・行数に応じて更新） */
+  --print-row-h: 38px;
+  --print-day-font: 7.5px;
+  --print-icon-size: 9px;
 }
 
 * {
@@ -296,13 +300,14 @@ button.btn-chip:hover {
 .print-status-badge {
   margin-left: auto;
   font-size: 11px;
-  color: #475569;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  color: #0369a1;
+  background: var(--ui-sky-soft);
+  border: 1px solid var(--ui-sky-border);
   padding: 5px 12px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
+  font-weight: 600;
 }
 
 /* ===== 印刷シート（無機質・白/グレー/水色基調） ===== */
@@ -326,7 +331,7 @@ button.btn-chip:hover {
   justify-content: space-between;
   align-items: flex-end;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .sheet-title-wrap {
@@ -518,7 +523,23 @@ thead th {
   color: #0c4a6e;
 }
 
-/* 行スタイル（コンパクト） */
+/* ===== 試験日ハイライト（赤） ===== */
+.th-day.has-exam {
+  background-color: #fecaca !important;
+  color: #991b1b !important;
+  font-weight: 800;
+}
+.th-dow.has-exam {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  font-weight: 700;
+}
+.day-cell.is-exam-cell {
+  background-color: #fee2e2 !important;
+  box-shadow: inset 0 0 0 1.5px #dc2626;
+}
+
+/* 行スタイル */
 tbody tr {
   height: 32px;
 }
@@ -788,7 +809,7 @@ tbody tr.row-done td.col-kyote {
   gap: 8px;
 }
 
-/* ===== モバイル最適化（iPhone等：1列目のみ固定でスムーズに横スクロール） ===== */
+/* ===== モバイル最適化（iPhone等） ===== */
 @media (max-width: 768px) {
   body {
     padding: calc(10px + env(safe-area-inset-top)) 10px calc(20px + env(safe-area-inset-bottom)) 10px;
@@ -826,10 +847,10 @@ tbody tr.row-done td.col-kyote {
   }
 }
 
-/* ===== 印刷専用CSS（無機質シート出力） ===== */
+/* ===== 印刷専用CSS（横幅100%・縦高さ自動調整・無機質シート） ===== */
 @page {
-  size: landscape;
-  margin: 7mm;
+  size: A4 landscape;
+  margin: 6mm;
 }
 
 @media print {
@@ -842,6 +863,7 @@ tbody tr.row-done td.col-kyote {
     background: #ffffff !important;
     padding: 0 !important;
     margin: 0 !important;
+    width: 100% !important;
   }
 
   .no-print {
@@ -850,6 +872,7 @@ tbody tr.row-done td.col-kyote {
 
   .app-container {
     max-width: none !important;
+    width: 100% !important;
     margin: 0 !important;
   }
 
@@ -859,18 +882,83 @@ tbody tr.row-done td.col-kyote {
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .sheet-header {
+    margin-bottom: 5px !important;
+  }
+  .sheet-title {
+    font-size: 14px !important;
+  }
+  .sheet-subtitle {
+    font-size: 9px !important;
+  }
+  .legend {
+    font-size: 8.5px !important;
+    padding: 2px 6px !important;
+    gap: 4px 9px !important;
   }
 
   .table-wrapper {
     overflow: visible !important;
+    width: 100% !important;
     border: 1.5px solid #334155;
   }
 
+  /* 用紙横幅100%に自動フィット */
   table.schedule-table {
-    width: calc(var(--left-col1) + var(--left-col2) + var(--left-col3) + var(--cal-w)) !important;
-    min-width: calc(var(--left-col1) + var(--left-col2) + var(--left-col3) + var(--cal-w)) !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    table-layout: fixed !important;
     page-break-inside: auto;
   }
+
+  /* 左3列はコンパクト固定、残り全カレンダー列は均等自動割り当て */
+  col.col-w-school  { width: 96px !important; }
+  col.col-w-subject { width: 74px !important; }
+  col.col-w-kyote   { width: 34px !important; }
+  col.col-w-cal     { width: auto !important; }
+
+  .col-school  { width: 96px !important; padding: 2px 4px !important; }
+  .col-subject { width: 74px !important; padding: 2px 4px !important; }
+  .col-kyote   { width: 34px !important; padding: 2px 1px !important; }
+
+  .th-month {
+    font-size: 9px !important;
+    height: 15px !important;
+  }
+  .th-day, .th-dow {
+    width: auto !important;
+    font-size: var(--print-day-font) !important;
+    height: 14px !important;
+    letter-spacing: -0.04em;
+  }
+  .kyote-banner {
+    font-size: 5.5px !important;
+  }
+
+  /* 縦の高さを行数に応じて自動調整 */
+  tbody tr,
+  .day-cell {
+    height: var(--print-row-h) !important;
+  }
+
+  .day-cell {
+    width: auto !important;
+  }
+
+  .ev-icon {
+    width: var(--print-icon-size) !important;
+    height: var(--print-icon-size) !important;
+  }
+
+  .school-name { font-size: 9px !important; line-height: 1.15 !important; }
+  .faculty-name { font-size: 8px !important; line-height: 1.12 !important; }
+  .row-memo { font-size: 7px !important; }
+  .subject-text { font-size: 7.5px !important; line-height: 1.15 !important; }
+  .kyote-badge { font-size: 7.5px !important; padding: 1px 3px !important; }
+  .kyote-note { font-size: 6.5px !important; }
 
   .sticky-1, .sticky-2, .sticky-3 {
     position: static !important;
