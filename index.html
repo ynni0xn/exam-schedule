@@ -19,7 +19,6 @@
     c.height = 180;
     const ctx = c.getContext("2d");
 
-    // 背景：白〜アイスブルーのグラデーション
     const grad = ctx.createLinearGradient(0, 0, 180, 180);
     grad.addColorStop(0, "#ffffff");
     grad.addColorStop(0.55, "#eff6ff");
@@ -27,7 +26,6 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 180, 180);
 
-    // カレンダーカード
     const x = 36, y = 40, w = 108, h = 104, r = 20;
     ctx.fillStyle = "#ffffff";
     ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
@@ -38,20 +36,17 @@
     ctx.fill();
     ctx.shadowColor = "transparent";
 
-    // 上部ヘッダー（水色）
     ctx.fillStyle = "#38bdf8";
     ctx.beginPath();
     ctx.roundRect(x, y, w, 30, [r, r, 0, 0]);
     ctx.fill();
 
-    // リング穴
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.arc(64, 55, 4.5, 0, Math.PI * 2);
     ctx.arc(116, 55, 4.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // グレーの罫線ライン
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = 4;
     ctx.lineCap = "round";
@@ -63,7 +58,6 @@
       ctx.stroke();
     }
 
-    // アクセントのチェック丸（水色）
     ctx.fillStyle = "#0ea5e9";
     ctx.beginPath();
     ctx.arc(118, 118, 18, 0, Math.PI * 2);
@@ -117,7 +111,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         受験校を追加
       </button>
-      <button class="btn-print" onclick="window.print()">
+      <button class="btn-print" onclick="printSchedule()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         印刷 / PDF
       </button>
@@ -172,10 +166,10 @@
         </div>
 
         <div class="setting-group">
-          <span class="setting-label">列幅</span>
-          <input type="range" id="cellWidthRange" min="11" max="30" step="1" oninput="updateCellWidth(this.value)">
+          <span class="setting-label">画面列幅</span>
+          <input type="range" id="cellWidthRange" min="12" max="32" step="1" oninput="updateCellWidth(this.value)">
           <span id="cellWidthLabel" class="range-val">18px</span>
-          <button class="btn-chip" onclick="setCellWidth(13)">A4横全体</button>
+          <button class="btn-chip" onclick="setCellWidth(14)">コンパクト</button>
           <button class="btn-chip" onclick="setCellWidth(18)">標準</button>
           <button class="btn-chip" onclick="setCellWidth(24)">ゆったり</button>
         </div>
@@ -186,7 +180,7 @@
         </label>
 
         <div class="print-status-badge" id="printGuide">
-          計算中...
+          印刷時は用紙幅に自動フィット
         </div>
       </div>
     </div>
@@ -198,7 +192,7 @@
       <div class="sheet-header">
         <div class="sheet-title-wrap">
           <div class="sheet-title" id="sheetTitle" contenteditable="true" oninput="saveMeta()">2027年度 大学受験スケジュール表</div>
-          <div class="sheet-subtitle" id="sheetSubtitle" contenteditable="true" oninput="saveMeta()">氏名：＿＿＿＿＿＿＿＿　（印刷時はA4横またはA3横・倍率「用紙に合わせる」推奨）</div>
+          <div class="sheet-subtitle" id="sheetSubtitle" contenteditable="true" oninput="saveMeta()">氏名：＿＿＿＿＿＿＿＿</div>
         </div>
 
         <div class="legend">
@@ -206,7 +200,7 @@
           <span class="legend-item"><span class="legend-bar"></span> 出願期間</span>
           <span class="legend-item"><span class="ev-icon" id="legAppStart"></span> 出願開始</span>
           <span class="legend-item"><span class="ev-icon" id="legAppEnd"></span> 出願締切</span>
-          <span class="legend-item"><span class="ev-icon" id="legExam"></span> 試験日</span>
+          <span class="legend-item"><span class="ev-icon" id="legExam"></span> 試験日(赤強調)</span>
           <span class="legend-item"><span class="ev-icon" id="legResult"></span> 合格発表</span>
           <span class="legend-item"><span class="ev-icon" id="legProc1"></span> 手続締切(一次)</span>
           <span class="legend-item"><span class="ev-icon" id="legProc2"></span> 手続締切(最終)</span>
