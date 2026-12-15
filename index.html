@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="受験スケジュール">
+<meta name="theme-color" content="#f4f8fc">
+<link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
+<link id="faviconIcon" rel="icon" type="image/png" href="">
+<title>Exam Planner — 受験スケジュール表</title>
+<script>
+// iPhoneホーム画面追加用のアプリアイコン(180x180 PNG)を白・グレー・水色で即時生成
+(function () {
+  try {
+    const c = document.createElement("canvas");
+    c.width = 180;
+    c.height = 180;
+    const ctx = c.getContext("2d");
+
+    // 背景：白〜アイスブルーのグラデーション
+    const grad = ctx.createLinearGradient(0, 0, 180, 180);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.55, "#eff6ff");
+    grad.addColorStop(1, "#bae6fd");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 180, 180);
+
+    // カレンダーカード
+    const x = 36, y = 40, w = 108, h = 104, r = 20;
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+
+    // 上部ヘッダー（水色）
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, 30, [r, r, 0, 0]);
+    ctx.fill();
+
+    // リング穴
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(64, 55, 4.5, 0, Math.PI * 2);
+    ctx.arc(116, 55, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // グレーの罫線ライン
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      const ly = 90 + i * 18;
+      ctx.beginPath();
+      ctx.moveTo(56, ly);
+      ctx.lineTo(124, ly);
+      ctx.stroke();
+    }
+
+    // アクセントのチェック丸（水色）
+    ctx.fillStyle = "#0ea5e9";
+    ctx.beginPath();
+    ctx.arc(118, 118, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(110, 118);
+    ctx.lineTo(116, 124);
+    ctx.lineTo(127, 112);
+    ctx.stroke();
+
+    const dataUrl = c.toDataURL("image/png");
+    document.getElementById("appleTouchIcon").href = dataUrl;
+    document.getElementById("faviconIcon").href = dataUrl;
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- 操作ヘッダー（印刷時非表示） -->
+  <header class="ui-header no-print">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <path d="M9 16l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Exam Planner</h1>
+        <div class="brand-sub">
+          <span>大学受験スケジュール管理</span>
+          <span class="save-pill" id="saveStatus">自動保存</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="openModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        受験校を追加
+      </button>
+      <button class="btn-print" onclick="window.print()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        印刷 / PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- コントロールカード（印刷時非表示） -->
+  <section class="ui-card no-print">
+    <div class="toolbar-row">
+      <div class="btn-group">
+        <button onclick="sortByExamDate()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+          試験日順に並替
+        </button>
+        <button onclick="exportJSON()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          JSON保存
+        </button>
+        <button onclick="document.getElementById('importFile').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          JSON読込
+        </button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+      </div>
+
+      <div class="btn-group">
+        <button onclick="resetSample()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          サンプルに戻す
+        </button>
+        <button class="btn-danger-muted" onclick="clearAll()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          全削除
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="settings-grid">
+        <div class="setting-group">
+          <span class="setting-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            表示期間
+          </span>
+          <input type="date" id="startDate" onchange="updateSettings()">
+          <span>-</span>
+          <input type="date" id="endDate" onchange="updateSettings()">
+          <button class="btn-chip" onclick="setRange('2027-01-10','2027-03-20')">1/10–3/20</button>
+          <button class="btn-chip" onclick="setRange('2027-01-01','2027-03-31')">1–3月全体</button>
+          <button class="btn-chip" onclick="setRange('2027-01-10','2027-02-20')">前半</button>
+          <button class="btn-chip" onclick="setRange('2027-02-15','2027-03-25')">後半</button>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">列幅</span>
+          <input type="range" id="cellWidthRange" min="11" max="30" step="1" oninput="updateCellWidth(this.value)">
+          <span id="cellWidthLabel" class="range-val">18px</span>
+          <button class="btn-chip" onclick="setCellWidth(13)">A4横全体</button>
+          <button class="btn-chip" onclick="setCellWidth(18)">標準</button>
+          <button class="btn-chip" onclick="setCellWidth(24)">ゆったり</button>
+        </div>
+
+        <label class="toggle-pill">
+          <input type="checkbox" id="highlightKyote" checked onchange="updateSettings()">
+          共通テスト日(1/16・17)を強調
+        </label>
+
+        <div class="print-status-badge" id="printGuide">
+          計算中...
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 印刷対象シート（無機質・実用重視） -->
+  <div class="sheet-frame">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <div class="sheet-title" id="sheetTitle" contenteditable="true" oninput="saveMeta()">2027年度 大学受験スケジュール表</div>
+          <div class="sheet-subtitle" id="sheetSubtitle" contenteditable="true" oninput="saveMeta()">氏名：＿＿＿＿＿＿＿＿　（印刷時はA4横またはA3横・倍率「用紙に合わせる」推奨）</div>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="legend-kyote-box"></span> 共通テスト日</span>
+          <span class="legend-item"><span class="legend-bar"></span> 出願期間</span>
+          <span class="legend-item"><span class="ev-icon" id="legAppStart"></span> 出願開始</span>
+          <span class="legend-item"><span class="ev-icon" id="legAppEnd"></span> 出願締切</span>
+          <span class="legend-item"><span class="ev-icon" id="legExam"></span> 試験日</span>
+          <span class="legend-item"><span class="ev-icon" id="legResult"></span> 合格発表</span>
+          <span class="legend-item"><span class="ev-icon" id="legProc1"></span> 手続締切(一次)</span>
+          <span class="legend-item"><span class="ev-icon" id="legProc2"></span> 手続締切(最終)</span>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="schedule-table" id="scheduleTable"></table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 受験校追加・編集モーダル -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">受験校の追加</h2>
+      <button type="button" class="btn-close" onclick="closeModal()" aria-label="閉じる">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <form id="examForm" onsubmit="saveItem(event)">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>大学名 *</label>
+          <input type="text" id="fUniv" required placeholder="例：〇〇大学">
+        </div>
+        <div class="form-group">
+          <label>学部・学科・方式 *</label>
+          <input type="text" id="fFaculty" required placeholder="例：経済学部 一般A方式">
+        </div>
+
+        <div class="form-group">
+          <label>共テの有無</label>
+          <select id="fKyoteType">
+            <option value="none">なし（独自のみ）</option>
+            <option value="req">必須（国公立2次型）</option>
+            <option value="mix">併用（共テ＋独自）</option>
+            <option value="use">利用（共テのみ）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>共テ補足（配点比率など）</label>
+          <input type="text" id="fKyoteNote" placeholder="例：5教科7科目 450点">
+        </div>
+
+        <div class="form-group form-full">
+          <label>科目・配点（改行可）</label>
+          <textarea id="fSubjects" placeholder="例：英150 / 国100 / 地歴100"></textarea>
+        </div>
+
+        <div class="form-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          スケジュール日程
+        </div>
+
+        <div class="form-group">
+          <label>出願開始日</label>
+          <input type="date" id="fAppStart">
+        </div>
+        <div class="form-group">
+          <label>出願締切日</label>
+          <input type="date" id="fAppEnd">
+        </div>
+
+        <div class="form-group">
+          <label>試験日（開始日）</label>
+          <input type="date" id="fExamStart">
+        </div>
+        <div class="form-group">
+          <label>試験日（最終日 ※複数日の場合）</label>
+          <input type="date" id="fExamEnd">
+        </div>
+
+        <div class="form-group">
+          <label>追加の試験日（2次・面接別日など）</label>
+          <input type="date" id="fExamExtra">
+        </div>
+        <div class="form-group">
+          <label>合格発表日</label>
+          <input type="date" id="fResultDate">
+        </div>
+
+        <div class="form-group">
+          <label>入学手続締切①（一次・入学金など）</label>
+          <input type="date" id="fProc1">
+        </div>
+        <div class="form-group">
+          <label>入学手続締切②（最終・授業料など）</label>
+          <input type="date" id="fProc2">
+        </div>
+
+        <div class="form-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          表示オプション
+        </div>
+
+        <div class="form-group">
+          <label>行の強調</label>
+          <select id="fRowStyle">
+            <option value="normal">標準</option>
+            <option value="priority">第一志望（左太線強調）</option>
+            <option value="done">出願済・完了（薄水色）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>メモ（会場・受験料など）</label>
+          <input type="text" id="fMemo" placeholder="例：本郷会場 / 35,000円">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal()">キャンセル</button>
+        <button type="submit" class="btn-primary">保存する</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>
