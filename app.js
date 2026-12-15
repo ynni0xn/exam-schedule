@@ -1,39 +1,32 @@
 // ===== カレンダーアイコン（絵文字不使用・白/グレー/水色基調＋試験日赤） =====
 const CAL_ICONS = {
-  // 出願開始：水色四角＋白右矢印
   appStart: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <rect x="2" y="2" width="20" height="20" rx="4" fill="#0284c7"/>
     <path d="M7 12h9M13 8l4 4-4 4" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
-  // 出願締切：濃スレートグレー四角＋ストップバー
   appEnd: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <rect x="2" y="2" width="20" height="20" rx="4" fill="#334155"/>
     <path d="M6 12h8M11 8l4 4-4 4M17.5 7v10" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
-  // 試験日：赤丸＋白ペン（重要日の識別用）
   exam: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="10.5" fill="#dc2626"/>
     <path d="M15.8 6.8l1.4 1.4-7.6 7.6-2.8.9.9-2.8 8.1-7.1z" fill="#ffffff"/>
   </svg>`,
-  // 合格発表：明るい水色丸＋白星
   result: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="10.5" fill="#0ea5e9"/>
     <path d="M12 5.2l1.8 4.9 4.9 1.9-4.9 1.9-1.8 4.9-1.8-4.9-4.9-1.9 4.9-1.9z" fill="#ffffff"/>
   </svg>`,
-  // 手続締切①：ミディアムグレー丸＋白時計
   proc1: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="10.5" fill="#64748b"/>
     <circle cx="12" cy="12" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>
     <path d="M12 8.5V12l2.6 1.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`,
-  // 手続締切②（最終）：チャコール四角＋白チェック
   proc2: `<svg viewBox="0 0 24 24" aria-hidden="true">
     <rect x="2" y="2" width="20" height="20" rx="4" fill="#0f172a"/>
     <path d="M6.8 12.4l3.6 3.6 7-7.4" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`
 };
 
-// 行操作用アイコン
 const UI_ICONS = {
   edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
@@ -42,7 +35,6 @@ const UI_ICONS = {
   trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`
 };
 
-// ===== 2027年〜2028年の祝日 =====
 const HOLIDAYS = {
   "2027-01-01": "元日",
   "2027-01-11": "成人の日",
@@ -65,15 +57,14 @@ const KYOTE_DAYS = {
 
 const DOW_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
 
-// ===== サンプルデータ（共テ行なし） =====
 const SAMPLE_DATA = [
   {
     id: "sample-1",
     univ: "例：私立A大学",
     faculty: "経済学部 / 共テ利用(前期)",
     kyoteType: "use",
-    kyoteNote: "3教科3科目",
-    subjects: "英200 / 国100 / 数100",
+    kyoteNote: "3教科",
+    subjects: "英200/国100/数100",
     appStart: "2027-01-05",
     appEnd: "2027-01-15",
     examStart: "",
@@ -83,7 +74,7 @@ const SAMPLE_DATA = [
     proc1: "2027-02-22",
     proc2: "2027-03-05",
     rowStyle: "normal",
-    memo: "共テ前出願締切"
+    memo: "共テ前締切"
   },
   {
     id: "sample-2",
@@ -91,7 +82,7 @@ const SAMPLE_DATA = [
     faculty: "法学部 / 一般A方式",
     kyoteType: "none",
     kyoteNote: "",
-    subjects: "英150 / 国100 / 日本史100",
+    subjects: "英150/国100/日史100",
     appStart: "2027-01-06",
     appEnd: "2027-01-25",
     examStart: "2027-02-07",
@@ -109,7 +100,7 @@ const SAMPLE_DATA = [
     faculty: "商学部 / 一般入試",
     kyoteType: "none",
     kyoteNote: "",
-    subjects: "英100 / 国100 / 数100",
+    subjects: "英100/国100/数100",
     appStart: "2027-01-08",
     appEnd: "2027-01-29",
     examStart: "2027-02-14",
@@ -124,10 +115,10 @@ const SAMPLE_DATA = [
   {
     id: "sample-4",
     univ: "例：国立D大学",
-    faculty: "経済学部 / 前期日程",
+    faculty: "経済 / 前期日程",
     kyoteType: "req",
-    kyoteNote: "共テ450点",
-    subjects: "英150 / 数150 / 国100\n(2次計400)",
+    kyoteNote: "450点",
+    subjects: "英150/数150/国100",
     appStart: "2027-01-25",
     appEnd: "2027-02-03",
     examStart: "2027-02-25",
@@ -142,10 +133,10 @@ const SAMPLE_DATA = [
   {
     id: "sample-5",
     univ: "例：公立E大学",
-    faculty: "経営学部 / 中期日程",
+    faculty: "経営 / 中期日程",
     kyoteType: "req",
-    kyoteNote: "共テ500点",
-    subjects: "数200 / 小論文100",
+    kyoteNote: "500点",
+    subjects: "数200/小論100",
     appStart: "2027-01-25",
     appEnd: "2027-02-03",
     examStart: "2027-03-08",
@@ -173,7 +164,6 @@ let state = {
   }
 };
 
-// ===== 日付ユーティリティ =====
 function parseDate(str) {
   if (!str) return null;
   const parts = str.split("-").map(Number);
@@ -203,7 +193,6 @@ function getDateRange(startStr, endStr) {
   return days;
 }
 
-// ===== 永続化 =====
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -233,7 +222,6 @@ function saveMeta() {
   saveState();
 }
 
-// ===== 設定反映 =====
 function applySettingsToUI() {
   document.getElementById("startDate").value = state.settings.startDate;
   document.getElementById("endDate").value = state.settings.endDate;
@@ -275,8 +263,10 @@ function updateCellWidth(val, shouldSave = true) {
   state.settings.cellWidth = w;
   document.getElementById("cellWidthLabel").textContent = w + "px";
 
+  const days = getDateRange(state.settings.startDate, state.settings.endDate);
   const root = document.documentElement;
   root.style.setProperty("--cell-w", w + "px");
+  root.style.setProperty("--cal-w", (days.length * w) + "px");
   root.style.setProperty("--icon-size", Math.max(10, Math.min(18, w - 3)) + "px");
   root.style.setProperty("--day-font", w <= 13 ? "8.5px" : w <= 16 ? "9.5px" : "10.5px");
 
@@ -286,7 +276,7 @@ function updateCellWidth(val, shouldSave = true) {
 
 function updatePrintGuide() {
   const days = getDateRange(state.settings.startDate, state.settings.endDate);
-  const leftW = 152 + 118 + 62;
+  const leftW = 112 + 88 + 42; // 242px
   const totalPx = leftW + days.length * state.settings.cellWidth;
   const guide = document.getElementById("printGuide");
   let hint = "";
@@ -296,10 +286,10 @@ function updatePrintGuide() {
   guide.textContent = `${days.length}日間・約${totalPx}px（${hint}）`;
 }
 
-// ===== テーブル描画 =====
 function renderTable() {
   const table = document.getElementById("scheduleTable");
   const days = getDateRange(state.settings.startDate, state.settings.endDate);
+  document.documentElement.style.setProperty("--cal-w", (days.length * state.settings.cellWidth) + "px");
   updatePrintGuide();
 
   if (days.length === 0) {
@@ -346,8 +336,18 @@ function renderTable() {
     };
   });
 
-  let html = "<thead>";
+  // 列幅固定を全ブラウザで確実にするcolgroup
+  let html = "<colgroup>";
+  html += `<col style="width: var(--left-col1)">`;
+  html += `<col style="width: var(--left-col2)">`;
+  html += `<col style="width: var(--left-col3)">`;
+  html += `<col class="no-print" style="width: var(--actions-w)">`;
+  dayMeta.forEach(() => {
+    html += `<col style="width: var(--cell-w)">`;
+  });
+  html += "</colgroup>";
 
+  html += "<thead>";
   html += "<tr>";
   html += `<th rowspan="3" class="col-school sticky-1 th-left-head">大学・学部・方式</th>`;
   html += `<th rowspan="3" class="col-subject sticky-2 th-left-head">科目・配点</th>`;
@@ -375,7 +375,7 @@ function renderTable() {
 
   html += "<tbody>";
   if (state.items.length === 0) {
-    html += `<tr><td colspan="${4 + dayMeta.length}" style="padding:28px;color:#64748b;">受験校がまだ登録されていません。「受験校を追加」から入力してください。</td></tr>`;
+    html += `<tr><td colspan="${4 + dayMeta.length}" style="padding:28px;color:#64748b;text-align:left;padding-left:16px;">受験校がまだ登録されていません。「受験校を追加」から入力してください。</td></tr>`;
   } else {
     state.items.forEach((item, rowIdx) => {
       let rowCls = "";
@@ -480,7 +480,6 @@ function renderTable() {
   table.innerHTML = html;
 }
 
-// ===== アイテム操作 =====
 function openModal(id = null) {
   const modal = document.getElementById("modalBackdrop");
   const form = document.getElementById("examForm");
@@ -606,7 +605,6 @@ function clearAll() {
   renderTable();
 }
 
-// ===== JSON保存・読込 =====
 function exportJSON() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -649,7 +647,6 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// ===== 初期化 =====
 document.getElementById("modalBackdrop").addEventListener("click", (e) => {
   if (e.target.id === "modalBackdrop") closeModal();
 });
